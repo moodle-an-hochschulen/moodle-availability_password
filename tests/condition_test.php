@@ -348,4 +348,40 @@ final class condition_test extends \advanced_testcase {
         $this->setUser($student2);
         $this->assertFalse($this->is_available($cm, $student2->id));
     }
+
+    /**
+     * Test that further password submissions are refused after too many wrong passwords,
+     * even if the correct password is submitted then.
+     */
+    public function test_submit_password_throttled(): void {
+        [, $cm, $student] = $this->create_restricted_page('secret');
+        $this->setUser($student);
+
+        for ($i = 0; $i < condition::MAX_FAILED_ATTEMPTS; $i++) {
+            $this->assertFalse(condition::submit_password_for_cm($cm, 'wrong' . $i));
+        }
+
+        try {
+            condition::submit_password_for_cm($cm, 'secret');
+            $this->fail('Expected moodle_exception was not thrown.');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('toomanyattempts', $e->errorcode);
+        }
+        $this->assertFalse($this->is_available($cm, $student->id));
+    }
+
+    /**
+     * Test that the correct password is still accepted after fewer wrong passwords than the limit.
+     */
+    public function test_submit_password_below_throttle_limit(): void {
+        [, $cm, $student] = $this->create_restricted_page('secret');
+        $this->setUser($student);
+
+        for ($i = 0; $i < condition::MAX_FAILED_ATTEMPTS - 1; $i++) {
+            $this->assertFalse(condition::submit_password_for_cm($cm, 'wrong' . $i));
+        }
+
+        $this->assertTrue(condition::submit_password_for_cm($cm, 'secret'));
+        $this->assertTrue($this->is_available($cm, $student->id));
+    }
 }

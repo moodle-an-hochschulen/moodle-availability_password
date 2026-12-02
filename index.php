@@ -38,7 +38,8 @@ $courseredir = $format->get_view_url(null);
 
 // The activity might not have a password condition (anymore), e.g. if the URL was manipulated or if the
 // password condition was removed after the course page was loaded. There is nothing to enter then.
-if (!\availability_password\condition::has_password_condition($cm)) {
+// The same applies if the activity is hidden from the user, as the page would reveal the activity name.
+if (!\availability_password\condition::can_enter_password($cm)) {
     redirect($courseredir);
 }
 

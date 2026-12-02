@@ -348,4 +348,32 @@ final class condition_test extends \advanced_testcase {
         $this->setUser($student2);
         $this->assertFalse($this->is_available($cm, $student2->id));
     }
+
+    /**
+     * Test that a password cannot be entered for activities which are hidden from the user on the course page.
+     */
+    public function test_can_enter_password_hidden_activity(): void {
+        [$course, $cm, $student] = $this->create_restricted_page('secret');
+        set_coursemodule_visible($cm->id, 0);
+        $availability = json_encode(tree::get_root_json([
+            (object) ['type' => 'password', 'password' => 'secret'],
+            \availability_date\condition::get_json('>=', time() + DAYSECS),
+        ], tree::OP_AND, [true, false]));
+        $page = $this->getDataGenerator()->create_module('page', ['course' => $course->id, 'availability' => $availability]);
+        $this->setUser($student);
+        $modinfo = get_fast_modinfo($course);
+
+        $this->assertFalse(condition::can_enter_password($modinfo->get_cm($cm->id)));
+        $this->assertFalse(condition::can_enter_password($modinfo->get_cm($page->cmid)));
+    }
+
+    /**
+     * Test that a password can be entered for a visible activity with a password restriction.
+     */
+    public function test_can_enter_password_visible_activity(): void {
+        [$course, $cm, $student] = $this->create_restricted_page('secret');
+        $this->setUser($student);
+
+        $this->assertTrue(condition::can_enter_password(get_fast_modinfo($course)->get_cm($cm->id)));
+    }
 }

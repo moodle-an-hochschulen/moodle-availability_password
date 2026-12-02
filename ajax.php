@@ -44,7 +44,8 @@ $ret = (object) [
 
 // The activity might not have a password condition (anymore), e.g. if the request was manipulated or if the
 // password condition was removed after the course page was loaded. The password can't be accepted then.
-if (!\availability_password\condition::has_password_condition($cm)) {
+// The same applies if the activity is hidden from the user.
+if (!\availability_password\condition::can_enter_password($cm)) {
     echo json_encode($ret);
     die();
 }

@@ -26,6 +26,9 @@ namespace availability_password;
 
 use core_availability\info_module;
 use core_availability\tree;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * Unit tests for the password condition.
@@ -33,8 +36,8 @@ use core_availability\tree;
  * @package    availability_password
  * @copyright  2026 Alexander Bias <bias@alexanderbias.de>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \availability_password\condition
  */
+#[CoversClass(condition::class)]
 final class condition_test extends \advanced_testcase {
     /**
      * Enable availability and reset the static cache of accepted passwords before each test.
@@ -122,11 +125,11 @@ final class condition_test extends \advanced_testcase {
     /**
      * Test that submitted passwords are compared strictly with the configured password.
      *
-     * @dataProvider submit_password_provider
      * @param mixed $configured The configured password.
      * @param string $submitted The submitted password.
      * @param bool $expected Whether the submitted password is expected to be accepted.
      */
+    #[DataProvider('submit_password_provider')]
     public function test_submit_password($configured, string $submitted, bool $expected): void {
         [, $cm, $student] = $this->create_restricted_page($configured);
         $this->setUser($student);
@@ -169,10 +172,10 @@ final class condition_test extends \advanced_testcase {
     /**
      * Test that every password submission is logged with an event which does not contain the entered password.
      *
-     * @dataProvider submit_password_event_provider
      * @param string $submitted The submitted password.
      * @param string $expectedclass The class of the expected event.
      */
+    #[DataProvider('submit_password_event_provider')]
     public function test_submit_password_event(string $submitted, string $expectedclass): void {
         [, $cm, $student] = $this->create_restricted_page('secret');
         $this->setUser($student);
@@ -274,9 +277,8 @@ final class condition_test extends \advanced_testcase {
      *
      * This test runs in a separate process as condition::remember_session() caches the setting in a static variable
      * which cannot be reset between tests.
-     *
-     * @runInSeparateProcess
      */
+    #[RunInSeparateProcess]
     public function test_password_stored_as_hash_in_session(): void {
         global $DB, $USER;
 
@@ -332,9 +334,8 @@ final class condition_test extends \advanced_testcase {
      *
      * This test runs in a separate process as condition::remember_session() caches the setting in a static variable
      * which cannot be reset between tests.
-     *
-     * @runInSeparateProcess
      */
+    #[RunInSeparateProcess]
     public function test_accepted_passwords_not_shared_between_users_in_session(): void {
         set_config('remember', 'session', 'availability_password');
 

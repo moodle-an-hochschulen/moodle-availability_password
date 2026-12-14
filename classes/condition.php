@@ -167,7 +167,8 @@ class condition extends \core_availability\condition {
 
         // If the user has the viewpassword capability, append a spoiler link that reveals the password on click.
         if (has_capability('availability/password:viewpassword', $cm->context)) {
-            $str .= ' ' . \core\output\html_writer::tag('a',
+                $str .= ' ' . \core\output\html_writer::tag(
+                'a',
                 get_string('showpassword', 'availability_password'),
                 [
                     'href' => '#',

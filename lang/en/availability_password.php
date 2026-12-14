@@ -32,7 +32,6 @@ $string['eventpasswordaccepted'] = 'Password accepted';
 $string['eventpasswordrejected'] = 'Password rejected';
 $string['password:addinstance'] = 'Add password conditions to activities';
 $string['password:viewpassword'] = 'View the password set in password availability conditions';
-$string['passwordisviewable'] = 'Password: {$a}';
 $string['passwordintro'] = 'Access to <em>{$a}</em> is protected with a password.<br />If you do not know the password, please ask your teacher.';
 $string['passwordprotection'] = 'Password protection';
 $string['permanently'] = 'Permanently';

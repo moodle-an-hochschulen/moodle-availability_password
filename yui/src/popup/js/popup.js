@@ -13,7 +13,8 @@ var SELECTORS = {
     ERRORMESSAGE: '#availability_password_error',
     CMCONTAINER: '.activity',
     CMNAME: '.instancename',
-    CMICON: '.activityicon'
+    CMICON: '.activityicon',
+    OPENMODAL: '.modal.show'
 };
 
 M.availability_password = M.availability_password || {}; // eslint-disable-line camelcase
@@ -40,6 +41,15 @@ M.availability_password.popup = {
         e.stopPropagation();
 
         url = e.currentTarget.get('href');
+
+        // If the activity is shown inside an open Bootstrap modal (e.g. a course format which shows sections in a popup),
+        // the modal's focus trap would pull the focus out of this dialogue, so that no password could be typed.
+        // Open the non-JS password page instead.
+        if (e.currentTarget.ancestor(SELECTORS.OPENMODAL)) {
+            window.location.href = url;
+            return;
+        }
+
         cmid = url.match(/id=(\d+)/);
         if (!cmid) {
             return;

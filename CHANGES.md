@@ -4,6 +4,10 @@ moodle-availability_password
 Changes
 -------
 
+### Unreleased
+
+* 2026-12-31 - Align README.md and SECURITY.md with our organization's revised documentation standards.
+
 ### v4.5-r3
 
 * 2026-10-28 - Tests: Cover all privacy provider functions with PHPUnit tests and fix the @covers annotations, fix the privacy export for an empty contextlist.

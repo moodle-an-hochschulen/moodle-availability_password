@@ -44,5 +44,6 @@ $string['rememberpassword'] = 'Remember password entered';
 $string['requires_nopassword'] = 'You have not entered the correct password';
 $string['requires_password'] = 'You enter the correct password';
 $string['title'] = 'Password';
+$string['toomanyattempts'] = 'You have entered a wrong password too many times. Please try again in {$a} minutes.';
 $string['untillogout'] = 'Until the user logs out';
 $string['wrongpassword'] = 'Password incorrect';

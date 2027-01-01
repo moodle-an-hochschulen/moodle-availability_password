@@ -36,6 +36,14 @@ use core_availability\info_module;
  */
 class condition extends \core_availability\condition {
     /**
+     * The number of wrong passwords a user can submit for an activity within the throttle period.
+     */
+    const MAX_FAILED_ATTEMPTS = 10;
+    /**
+     * The throttle period in seconds after the first wrong password, after which wrong passwords are counted anew.
+     */
+    const FAILED_ATTEMPTS_PERIOD = 900;
+    /**
      * The configured password for this condition.
      *
      * @var string
@@ -360,10 +368,14 @@ class condition extends \core_availability\condition {
      * Every submission for a cm with a password restriction is logged with a password_accepted or
      * password_rejected event to make repeated wrong passwords (e.g. brute-force attempts) auditable.
      *
+     * After MAX_FAILED_ATTEMPTS wrong passwords of a user for a cm, further submissions are refused
+     * until FAILED_ATTEMPTS_PERIOD seconds have passed since the first wrong password.
+     *
      * @param cm_info $cm
      * @param string $password
      * @param int $userid (optional)
      * @return bool
+     * @throws \moodle_exception if the user has submitted too many wrong passwords for the cm
      */
     public static function submit_password_for_cm(cm_info $cm, $password, $userid = null) {
         global $USER;
@@ -376,6 +388,21 @@ class condition extends \core_availability\condition {
         $pconds = self::get_password_conditions($cm);
         if (!$pconds) {
             return false;
+        }
+
+        // Count the wrong passwords per user and cm and refuse further submissions if there were too many of them.
+        $cache = \core_cache\cache::make_from_params(
+            \core_cache\store::MODE_APPLICATION,
+            'availability_password',
+            'failedattempts'
+        );
+        $cachekey = $userid . '_' . $cm->id;
+        $failed = $cache->get($cachekey);
+        if ($failed === false || $failed['since'] < time() - self::FAILED_ATTEMPTS_PERIOD) {
+            $failed = ['count' => 0, 'since' => time()];
+        }
+        if ($failed['count'] >= self::MAX_FAILED_ATTEMPTS) {
+            throw new \moodle_exception('toomanyattempts', 'availability_password', '', self::FAILED_ATTEMPTS_PERIOD / 60);
         }
 
         $correct = false;
@@ -400,6 +427,13 @@ class condition extends \core_availability\condition {
             $event = event\password_rejected::create($params);
         }
         $event->trigger();
+
+        if ($correct) {
+            $cache->delete($cachekey);
+        } else {
+            $failed['count']++;
+            $cache->set($cachekey, $failed);
+        }
 
         return $correct;
     }

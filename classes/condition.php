@@ -416,6 +416,24 @@ class condition extends \core_availability\condition {
     }
 
     /**
+     * Can the current user enter a password for this cm?
+     *
+     * This is the case if the cm has a password condition and if it is shown to the user on the course page
+     * or is accessible anyway. Hidden activities and activities which are hidden entirely by their restrictions
+     * are excluded so that the password page does not reveal their names.
+     *
+     * @param cm_info $cm
+     * @return bool
+     */
+    public static function can_enter_password(cm_info $cm): bool {
+        if (!self::has_password_condition($cm)) {
+            return false;
+        }
+        // Like on the course page, an unavailable activity is only shown if it is visible and has availability information.
+        return $cm->uservisible || ($cm->visible && $cm->availableinfo);
+    }
+
+    /**
      * Internal method to retrieve any and all password conditions for the given cm.
      *
      * @param cm_info $cm
